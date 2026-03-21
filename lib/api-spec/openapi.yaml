@@ -1,22 +1,30 @@
-openapi: 3.1.0
+openapi: 3.0.3
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: NEXUS Enterprise Cost Intelligence API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: causal
+    description: Causal chain analysis
+  - name: graph
+    description: Knowledge graph operations
+  - name: agents
+    description: Agent parliament operations
+  - name: ledger
+    description: Proof-of-savings ledger
+  - name: dashboard
+    description: Dashboard metrics
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +32,175 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /dashboard/metrics:
+    get:
+      operationId: getDashboardMetrics
+      tags: [dashboard]
+      summary: Get top-level dashboard metrics
+      responses:
+        "200":
+          description: Dashboard metrics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardMetrics"
+
+  /causal/chains:
+    get:
+      operationId: getCausalChains
+      tags: [causal]
+      summary: Get all causal chains
+      responses:
+        "200":
+          description: List of causal chains
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  chains:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/CausalChain"
+                required:
+                  - chains
+
+  /causal/chains/{id}:
+    get:
+      operationId: getCausalChainById
+      tags: [causal]
+      summary: Get causal chain details with graph data
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Causal chain with full graph
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CausalChainDetail"
+
+  /graph/nodes:
+    get:
+      operationId: getGraphNodes
+      tags: [graph]
+      summary: Get knowledge graph nodes and edges
+      responses:
+        "200":
+          description: Knowledge graph data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GraphData"
+
+  /graph/anomalies:
+    get:
+      operationId: getGraphAnomalies
+      tags: [graph]
+      summary: Get detected anomalous clusters
+      responses:
+        "200":
+          description: Anomaly clusters
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  anomalies:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/AnomalyCluster"
+                required:
+                  - anomalies
+
+  /agents/parliament:
+    get:
+      operationId: getAgentParliamentResults
+      tags: [agents]
+      summary: Get latest agent parliament bid results
+      responses:
+        "200":
+          description: Agent parliament results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ParliamentSession"
+
+  /agents/parliament/run:
+    post:
+      operationId: runAgentParliament
+      tags: [agents]
+      summary: Trigger a new agent parliament session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ParliamentRunRequest"
+      responses:
+        "200":
+          description: Parliament session result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ParliamentSession"
+
+  /ledger/entries:
+    get:
+      operationId: getLedgerEntries
+      tags: [ledger]
+      summary: Get all proof-of-savings ledger entries
+      responses:
+        "200":
+          description: Ledger entries
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LedgerResponse"
+
+  /ledger/entries/{id}:
+    get:
+      operationId: getLedgerEntryById
+      tags: [ledger]
+      summary: Get a specific ledger entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Ledger entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LedgerEntry"
+
+  /ledger/append:
+    post:
+      operationId: appendLedgerEntry
+      tags: [ledger]
+      summary: "Append a new entry to the ledger (demo: live append)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppendLedgerRequest"
+      responses:
+        "200":
+          description: Appended entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LedgerEntry"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +211,501 @@ components:
       required:
         - status
 
+    DashboardMetrics:
+      type: object
+      properties:
+        totalSavingsIdentified:
+          type: number
+        totalSavingsRealized:
+          type: number
+        activeAnomalies:
+          type: integer
+        causalChainsDetected:
+          type: integer
+        agentInterventions:
+          type: integer
+        avgConfidenceScore:
+          type: number
+        costLeakagePrevented:
+          type: number
+        pendingApprovals:
+          type: integer
+        systemAccuracy:
+          type: number
+        savingsTrend:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrendPoint"
+      required:
+        - totalSavingsIdentified
+        - totalSavingsRealized
+        - activeAnomalies
+        - causalChainsDetected
+        - agentInterventions
+        - avgConfidenceScore
+        - costLeakagePrevented
+        - pendingApprovals
+        - systemAccuracy
+        - savingsTrend
+
+    TrendPoint:
+      type: object
+      properties:
+        date:
+          type: string
+        value:
+          type: number
+      required:
+        - date
+        - value
+
+    CausalChain:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        severity:
+          type: string
+          enum: [critical, high, medium, low]
+        financialImpact:
+          type: number
+        timeToImpact:
+          type: string
+        confidence:
+          type: number
+        domain:
+          type: string
+        status:
+          type: string
+          enum: [active, resolved, monitoring]
+        detectedAt:
+          type: string
+        hopCount:
+          type: integer
+        rootCause:
+          type: string
+      required:
+        - id
+        - title
+        - severity
+        - financialImpact
+        - timeToImpact
+        - confidence
+        - domain
+        - status
+        - detectedAt
+        - hopCount
+        - rootCause
+
+    CausalChainDetail:
+      type: object
+      properties:
+        chain:
+          $ref: "#/components/schemas/CausalChain"
+        nodes:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChainNode"
+        edges:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChainEdge"
+        interventionOptions:
+          type: array
+          items:
+            $ref: "#/components/schemas/InterventionOption"
+      required:
+        - chain
+        - nodes
+        - edges
+        - interventionOptions
+
+    ChainNode:
+      type: object
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        type:
+          type: string
+          enum: [trigger, intermediate, impact, financial]
+        domain:
+          type: string
+        severity:
+          type: string
+        confidence:
+          type: number
+        value:
+          type: string
+        timestamp:
+          type: string
+        isAnomaly:
+          type: boolean
+      required:
+        - id
+        - label
+        - type
+        - domain
+        - severity
+        - confidence
+        - value
+        - timestamp
+        - isAnomaly
+
+    ChainEdge:
+      type: object
+      properties:
+        id:
+          type: string
+        source:
+          type: string
+        target:
+          type: string
+        label:
+          type: string
+        strength:
+          type: number
+        causality:
+          type: string
+          enum: [direct, indirect, correlated]
+      required:
+        - id
+        - source
+        - target
+        - label
+        - strength
+        - causality
+
+    InterventionOption:
+      type: object
+      properties:
+        id:
+          type: string
+        action:
+          type: string
+        estimatedSavings:
+          type: number
+        confidence:
+          type: number
+        riskLevel:
+          type: string
+          enum: [low, medium, high]
+        timeToEffect:
+          type: string
+        requiresApproval:
+          type: boolean
+      required:
+        - id
+        - action
+        - estimatedSavings
+        - confidence
+        - riskLevel
+        - timeToEffect
+        - requiresApproval
+
+    GraphData:
+      type: object
+      properties:
+        nodes:
+          type: array
+          items:
+            $ref: "#/components/schemas/GraphNode"
+        links:
+          type: array
+          items:
+            $ref: "#/components/schemas/GraphLink"
+        stats:
+          $ref: "#/components/schemas/GraphStats"
+      required:
+        - nodes
+        - links
+        - stats
+
+    GraphNode:
+      type: object
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        type:
+          type: string
+          enum: [vendor, contract, invoice, sla, cloud, costcenter, department]
+        value:
+          type: number
+        isAnomaly:
+          type: boolean
+        anomalyScore:
+          type: number
+        group:
+          type: integer
+        metadata:
+          type: object
+          additionalProperties: true
+      required:
+        - id
+        - label
+        - type
+        - value
+        - isAnomaly
+        - anomalyScore
+        - group
+
+    GraphLink:
+      type: object
+      properties:
+        source:
+          type: string
+        target:
+          type: string
+        type:
+          type: string
+        weight:
+          type: number
+        isAnomalous:
+          type: boolean
+      required:
+        - source
+        - target
+        - type
+        - weight
+        - isAnomalous
+
+    GraphStats:
+      type: object
+      properties:
+        totalNodes:
+          type: integer
+        totalEdges:
+          type: integer
+        anomalousNodes:
+          type: integer
+        anomalousEdges:
+          type: integer
+        domains:
+          type: integer
+      required:
+        - totalNodes
+        - totalEdges
+        - anomalousNodes
+        - anomalousEdges
+        - domains
+
+    AnomalyCluster:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        nodeIds:
+          type: array
+          items:
+            type: string
+        severity:
+          type: string
+        confidence:
+          type: number
+        estimatedImpact:
+          type: number
+        description:
+          type: string
+      required:
+        - id
+        - title
+        - nodeIds
+        - severity
+        - confidence
+        - estimatedImpact
+        - description
+
+    ParliamentSession:
+      type: object
+      properties:
+        sessionId:
+          type: string
+        triggeredAt:
+          type: string
+        scenario:
+          type: string
+        status:
+          type: string
+          enum: [pending, running, completed, failed]
+        bids:
+          type: array
+          items:
+            $ref: "#/components/schemas/AgentBid"
+        winningBid:
+          $ref: "#/components/schemas/AgentBid"
+        executionStatus:
+          type: string
+        estimatedTotalSavings:
+          type: number
+      required:
+        - sessionId
+        - triggeredAt
+        - scenario
+        - status
+        - bids
+        - estimatedTotalSavings
+
+    AgentBid:
+      type: object
+      properties:
+        agentId:
+          type: string
+        agentName:
+          type: string
+        agentType:
+          type: string
+          enum: [spend_intelligence, sla_guard, resource_optimizer, finops_reconciler]
+        finding:
+          type: string
+        confidence:
+          type: number
+        estimatedSavings:
+          type: number
+        estimatedRoi:
+          type: number
+        riskScore:
+          type: number
+        recommendedAction:
+          type: string
+        evidence:
+          type: array
+          items:
+            type: string
+        bidScore:
+          type: number
+        isWinner:
+          type: boolean
+        reasoning:
+          type: string
+      required:
+        - agentId
+        - agentName
+        - agentType
+        - finding
+        - confidence
+        - estimatedSavings
+        - estimatedRoi
+        - riskScore
+        - recommendedAction
+        - evidence
+        - bidScore
+        - isWinner
+        - reasoning
+
+    ParliamentRunRequest:
+      type: object
+      properties:
+        scenarioId:
+          type: string
+        scenario:
+          type: string
+      required:
+        - scenarioId
+        - scenario
+
+    LedgerResponse:
+      type: object
+      properties:
+        entries:
+          type: array
+          items:
+            $ref: "#/components/schemas/LedgerEntry"
+        totalIdentified:
+          type: number
+        totalRealized:
+          type: number
+        totalDelta:
+          type: number
+        entryCount:
+          type: integer
+      required:
+        - entries
+        - totalIdentified
+        - totalRealized
+        - totalDelta
+        - entryCount
+
+    LedgerEntry:
+      type: object
+      properties:
+        id:
+          type: string
+        timestamp:
+          type: string
+        interventionType:
+          type: string
+        domain:
+          type: string
+        description:
+          type: string
+        causalChain:
+          type: string
+        agentName:
+          type: string
+        predictedSavings:
+          type: number
+        actualSavings:
+          type: number
+        delta:
+          type: number
+        accuracy:
+          type: number
+        status:
+          type: string
+          enum: [predicted, confirmed, disputed, pending]
+        hash:
+          type: string
+        riskLevel:
+          type: string
+          enum: [low, medium, high]
+        approvedBy:
+          type: string
+      required:
+        - id
+        - timestamp
+        - interventionType
+        - domain
+        - description
+        - causalChain
+        - agentName
+        - predictedSavings
+        - actualSavings
+        - delta
+        - accuracy
+        - status
+        - hash
+        - riskLevel
+
+    AppendLedgerRequest:
+      type: object
+      properties:
+        interventionType:
+          type: string
+        domain:
+          type: string
+        description:
+          type: string
+        causalChain:
+          type: string
+        agentName:
+          type: string
+        predictedSavings:
+          type: number
+        riskLevel:
+          type: string
+          enum: [low, medium, high]
+      required:
+        - interventionType
+        - domain
+        - description
+        - causalChain
+        - agentName
+        - predictedSavings
+        - riskLevel

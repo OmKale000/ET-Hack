@@ -1,0 +1,21 @@
+packages:
+  "react-force-graph-2d": "Force-directed graph visualization for Causal Chains and Knowledge Graph"
+  "recharts": "For the dashboard sparklines and trend charts"
+  "framer-motion": "For smooth entry animations and agent parliament bidding effects"
+  "date-fns": "For formatting timestamps in the ledger"
+  "lucide-react": "For UI icons across the application"
+  "clsx": "For class merging"
+  "tailwind-merge": "For class merging"
+
+images:
+  - path: "artifacts/nexus/public/images/nexus-logo.png"
+    description: "A futuristic, sleek logo for NEXUS, an AI enterprise command center. Deep space blue background with a glowing cyan and electric blue geometric neural network icon."
+    aspect_ratio: "1:1"
+  - path: "artifacts/nexus/public/images/bg-grid.png"
+    description: "A dark, futuristic HUD background texture. Subtle glowing cyan and deep blue grid lines, abstract data nodes, and soft vignetting on a dark slate background."
+    aspect_ratio: "16:9"
+
+notes:
+  - "Assuming standard REST endpoints are available under /api as defined in the OpenAPI spec."
+  - "Using generated hooks from @workspace/api-client-react directly."
+  - "Force-directed graphs require canvas support."

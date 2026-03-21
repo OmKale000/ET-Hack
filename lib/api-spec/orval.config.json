@@ -1,0 +1,41 @@
+{
+  "api-client-react": {
+    "input": "/home/runner/workspace/lib/api-spec/openapi.yaml",
+    "output": {
+      "workspace": "/home/runner/workspace/lib/api-client-react/src",
+      "target": "generated",
+      "client": "react-query",
+      "mode": "split",
+      "baseUrl": "/api",
+      "clean": true,
+      "prettier": true,
+      "override": {
+        "mutator": {
+          "path": "/home/runner/workspace/lib/api-client-react/src/custom-fetch.ts",
+          "name": "customFetch"
+        }
+      }
+    }
+  },
+  "zod": {
+    "input": "/home/runner/workspace/lib/api-spec/openapi.yaml",
+    "output": {
+      "workspace": "/home/runner/workspace/lib/api-zod/src",
+      "client": "zod",
+      "target": "generated",
+      "schemas": { "path": "generated/types", "type": "typescript" },
+      "mode": "split",
+      "clean": true,
+      "prettier": true,
+      "override": {
+        "zod": {
+          "coerce": {
+            "query": ["boolean", "number", "string"],
+            "param": ["boolean", "number", "string"]
+          }
+        },
+        "useDates": true
+      }
+    }
+  }
+}
