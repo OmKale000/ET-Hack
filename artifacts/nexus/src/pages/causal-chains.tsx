@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { useGetCausalChains, useGetCausalChainById } from "@workspace/api-client-react";
 import { NetworkGraph } from "@/components/network-graph";
-import { AlertTriangle, ChevronRight, Activity, Zap, ShieldAlert, CheckCircle2 } from "lucide-react";
+import { AlertTriangle, ChevronRight, Activity, Zap, ShieldAlert, CheckCircle2, Network } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -140,7 +140,7 @@ export default function CausalChains() {
               <div className="mt-4 grid grid-cols-2 gap-4">
                 <div>
                   <div className="text-xs text-muted-foreground mb-1">Confidence</div>
-                  <div className="text-2xl font-mono text-white glow-text">{detailData.chain.confidence}%</div>
+                  <div className="text-2xl font-mono text-white glow-text">{Math.round(detailData.chain.confidence * 100)}%</div>
                 </div>
                 <div>
                   <div className="text-xs text-muted-foreground mb-1">Exposure</div>
@@ -154,7 +154,7 @@ export default function CausalChains() {
                 <h4 className="text-xs font-mono text-muted-foreground uppercase tracking-wider mb-3">Diagnostic Summary</h4>
                 <p className="text-sm text-white/80 leading-relaxed">
                   Detected a correlated failure chain starting at <span className="text-rose-400 font-semibold">{detailData.chain.rootCause}</span>. 
-                  If uninterrupted, this sequence has a {detailData.chain.confidence}% probability of triggering a {formatCurrency(detailData.chain.financialImpact)} impact event within {detailData.chain.timeToImpact}.
+                  If uninterrupted, this sequence has a {Math.round(detailData.chain.confidence * 100)}% probability of triggering a {formatCurrency(detailData.chain.financialImpact)} impact event within {detailData.chain.timeToImpact}.
                 </p>
               </div>
 

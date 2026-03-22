@@ -154,11 +154,11 @@ export default function AgentParliament() {
                   <div className="flex items-center gap-2">
                     <div className="flex-1 h-2 bg-black/50 rounded-full overflow-hidden">
                       <div 
-                        className={cn("h-full rounded-full", bid.confidence > 80 ? "bg-emerald-500" : "bg-primary")} 
-                        style={{ width: `${bid.confidence}%` }} 
+                        className={cn("h-full rounded-full", bid.confidence > 0.80 ? "bg-emerald-500" : "bg-primary")} 
+                        style={{ width: `${bid.confidence * 100}%` }} 
                       />
                     </div>
-                    <span className="text-sm font-mono text-white">{bid.confidence}%</span>
+                    <span className="text-sm font-mono text-white">{Math.round(bid.confidence * 100)}%</span>
                   </div>
                 </div>
                 <div>
@@ -169,7 +169,7 @@ export default function AgentParliament() {
                 </div>
                 <div>
                   <div className="text-xs text-muted-foreground mb-1">Risk Score</div>
-                  <div className="text-sm font-mono text-amber-400">{bid.riskScore}/100</div>
+                  <div className="text-sm font-mono text-amber-400">{Math.round(bid.riskScore * 100)}/100</div>
                 </div>
               </div>
 

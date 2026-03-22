@@ -1,5 +1,5 @@
 import { useGetGraphNodes, useGetGraphAnomalies } from "@workspace/api-client-react";
-import { NetworkGraph } from "@/components/network-graph";
+import { KnowledgeNetwork } from "@/components/knowledge-network";
 import { Filter, Database, AlertCircle, Maximize } from "lucide-react";
 import { useMemo } from "react";
 
@@ -21,11 +21,12 @@ export default function KnowledgeGraph() {
       department: '#ec4899', // pink
     };
 
+    const maxValue = Math.max(...graphData.nodes.map(n => n.value || 1));
     return {
       nodes: graphData.nodes.map(n => ({
         ...n,
         name: n.label,
-        val: n.value,
+        val: Math.max(1, Math.min(20, ((n.value || 1) / maxValue) * 20)),
         color: typeColors[n.type] || '#fff'
       })),
       links: graphData.links.map(l => ({
@@ -55,15 +56,14 @@ export default function KnowledgeGraph() {
 
       <div className="flex-1 flex gap-6 min-h-0">
         {/* Main Graph */}
-        <div className="flex-[3] glass-panel rounded-2xl relative overflow-hidden border-primary/20">
-          <div className="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent pointer-events-none" />
+        <div className="flex-[3] rounded-2xl relative overflow-hidden border border-white/10 min-h-[400px]" style={{ background: '#070c1a' }}>
           
           {graphLoading ? (
-            <div className="w-full h-full flex items-center justify-center">
+            <div className="w-full h-full flex items-center justify-center" style={{ background: '#070c1a' }}>
               <Database className="w-12 h-12 text-primary animate-pulse" />
             </div>
           ) : (
-            <NetworkGraph data={formattedData} cooldownTicks={250} />
+            <KnowledgeNetwork data={formattedData} />
           )}
 
           {/* Overlay Stats */}
